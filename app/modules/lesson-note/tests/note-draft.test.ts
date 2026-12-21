@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { describeNoteDraft } from "../index";
+import { describeNoteDraft, noteBodySchema } from "../index";
 import { MAX_NOTE_LENGTH } from "~/lib/notes";
 
 describe("describeNoteDraft", () => {
@@ -59,5 +59,24 @@ describe("describeNoteDraft", () => {
     expect(draft.length).toBe(MAX_NOTE_LENGTH + 1);
     expect(draft.tooLong).toBe(true);
     expect(draft.canSave).toBe(false);
+  });
+});
+
+describe("noteBodySchema", () => {
+  it("saves the trimmed body", () => {
+    expect(noteBodySchema.parse("  Rewatch at 4:20\n")).toBe("Rewatch at 4:20");
+  });
+
+  it("refuses an empty body", () => {
+    expect(noteBodySchema.safeParse("   ").success).toBe(false);
+  });
+
+  it("refuses a body one character over the limit", () => {
+    expect(
+      noteBodySchema.safeParse("a".repeat(MAX_NOTE_LENGTH + 1)).success
+    ).toBe(false);
+    expect(noteBodySchema.safeParse("a".repeat(MAX_NOTE_LENGTH)).success).toBe(
+      true
+    );
   });
 });

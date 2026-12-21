@@ -1,4 +1,15 @@
+import { z } from "zod";
 import { MAX_NOTE_LENGTH } from "~/lib/notes";
+
+/** What a Note's body must be to save: trimmed, not empty, within the limit. */
+export const noteBodySchema = z
+  .string()
+  .trim()
+  .min(1, "Write something before saving your note.")
+  .max(
+    MAX_NOTE_LENGTH,
+    `Your note is over ${MAX_NOTE_LENGTH.toLocaleString("en")} characters, so it was not saved.`
+  );
 
 export type NoteDraft = {
   /** Characters that will be saved: the draft without surrounding whitespace. */
@@ -31,7 +42,6 @@ export function describeNoteDraft(
     max: MAX_NOTE_LENGTH,
     tooLong,
     status,
-    // Saving an empty Note is refused by the server, so the button stays off.
-    canSave: status === "unsaved" && length > 0 && !tooLong,
+    canSave: status === "unsaved" && noteBodySchema.safeParse(draft).success,
   };
 }

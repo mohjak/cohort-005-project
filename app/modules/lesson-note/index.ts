@@ -1,9 +1,16 @@
 import {
   describeNoteDraft as describe,
+  noteBodySchema as schema,
   type NoteDraft,
 } from "./lib/note-draft";
 
 export type { NoteDraft } from "./lib/note-draft";
+
+/**
+ * The rule a Note's body must meet to save. The route parses the posted body
+ * with it, and `describeNoteDraft` uses it to decide whether Save is on.
+ */
+export const noteBodySchema = schema;
 
 /**
  * What the Lesson page's Note editor shows for a draft: the character count
