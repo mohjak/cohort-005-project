@@ -67,8 +67,18 @@ describe("noteBodySchema", () => {
     expect(noteBodySchema.parse("  Rewatch at 4:20\n")).toBe("Rewatch at 4:20");
   });
 
-  it("refuses an empty body", () => {
-    expect(noteBodySchema.safeParse("   ").success).toBe(false);
+  it("refuses an empty body, asking the Student to write something", () => {
+    const result = noteBodySchema.safeParse("   ");
+    expect(result.error?.issues[0].message).toBe(
+      "Write something before saving your note."
+    );
+  });
+
+  it("explains that a body over the limit was not saved", () => {
+    const result = noteBodySchema.safeParse("a".repeat(MAX_NOTE_LENGTH + 1));
+    expect(result.error?.issues[0].message).toBe(
+      `Your note is over ${MAX_NOTE_LENGTH.toLocaleString("en")} characters, so it was not saved.`
+    );
   });
 
   it("refuses a body one character over the limit", () => {
