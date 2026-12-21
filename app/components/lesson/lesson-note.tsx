@@ -20,7 +20,6 @@ export function LessonNote({ note }: { note: SavedNote | null }) {
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data) return;
     if (fetcher.data.error) toast.error(fetcher.data.error);
-    else if (fetcher.data.ok) toast.success("Note saved");
   }, [fetcher.state, fetcher.data]);
 
   return (
@@ -39,7 +38,11 @@ export function LessonNote({ note }: { note: SavedNote | null }) {
             aria-invalid={draft.tooLong}
             className="min-h-28 resize-y"
           />
-          <NoteFooter draft={draft} saving={saving} note={note} />
+          <NoteFooter
+            draft={draft}
+            saving={saving}
+            savedAt={note?.updatedAt ?? null}
+          />
           <p className="text-xs text-muted-foreground">
             Find every note you have written on your{" "}
             <Link to="/saved" className="underline hover:text-foreground">
@@ -71,11 +74,11 @@ function NoteHeader() {
 function NoteFooter({
   draft,
   saving,
-  note,
+  savedAt,
 }: {
   draft: NoteDraft;
   saving: boolean;
-  note: SavedNote | null;
+  savedAt: string | null;
 }) {
   return (
     <div className="flex items-center gap-3">
@@ -86,12 +89,12 @@ function NoteFooter({
       {!saving && draft.status === "unsaved" && (
         <span className="text-xs text-muted-foreground">Unsaved changes</span>
       )}
-      {!saving && draft.status === "saved" && note && (
+      {!saving && draft.status === "saved" && savedAt && (
         <span
           suppressHydrationWarning
           className="text-xs text-muted-foreground"
         >
-          Saved {formatRelativeTime(note.updatedAt)}
+          Saved {formatRelativeTime(savedAt)}
         </span>
       )}
 
